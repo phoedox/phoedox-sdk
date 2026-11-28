@@ -1,6 +1,6 @@
 import { LitElement } from "lit";
 
-export { html, css } from "lit";
+export { html, css, svg, nothing } from "lit";
 
 /** Services the host passes to a plugin. Implemented by the Phoedox web app. */
 export interface PhoedoxSdk {
