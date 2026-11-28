@@ -190,6 +190,12 @@ export interface Contributes {
   events?: string[];
   /** Content blocks for pages; the backend must export block_render. */
   blocks?: ManifestBlock[];
+  /**
+   * JSON Schema file with the plugin's options per project (boolean, string with or without enum,
+   * integer, number; title, description, default; translations in "x-i18n"). Project owners set
+   * them in the project's plugin settings; the backend reads them with pdk.Settings.
+   */
+  settings?: string;
 }
 
 export interface ManifestBlock {
