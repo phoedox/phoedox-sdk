@@ -91,6 +91,13 @@ type Contributes struct {
 	// mobile app, published pages and on whiteboards; an optional frontend
 	// element makes it interactive in the web app and the mobile app.
 	Blocks []Block `json:"blocks,omitempty"`
+	// Settings is a JSON Schema file with the plugin's options per project
+	// (top-level properties of type boolean, string with or without enum,
+	// integer or number; title, description, default). Project owners set
+	// them in the project's plugin settings; the backend reads them with
+	// Settings. Texts may be translated with "x-i18n": {"de": {"title": …,
+	// "description": …, "enum": {"value": "label"}}}.
+	Settings string `json:"settings,omitempty"`
 }
 
 // Block is a content block kind a plugin adds.
@@ -246,6 +253,9 @@ func (m Manifest) Validate() error {
 		case b.Size != nil && (b.Size.W < 80 || b.Size.W > 2000 || b.Size.H < 80 || b.Size.H > 2000):
 			return fmt.Errorf("manifest: block %s: size must be 80–2000 wide and high", b.ID)
 		}
+	}
+	if s := m.Contributes.Settings; s != "" && (!strings.HasSuffix(s, ".json") || strings.Contains(s, "..") || strings.HasPrefix(s, "/")) {
+		return fmt.Errorf("manifest: settings %q must be a JSON Schema file in the package, like schemas/settings.json", s)
 	}
 	for _, e := range m.Contributes.Events {
 		if !eventRe.MatchString(e) {

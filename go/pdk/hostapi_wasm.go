@@ -145,6 +145,16 @@ func (graphAPI) Query(q Query) ([]Entity, error) {
 	return es, err
 }
 
+// Subgraph returns all entities of the kinds (all kinds when none are
+// given) and the edges between them, in one call (needs graph:read). Block
+// renders may read the graph too; their pictures are drawn again when the
+// graph changes.
+func (graphAPI) Subgraph(kinds ...string) (Subgraph, error) {
+	var g Subgraph
+	err := call("graph.subgraph", map[string]any{"kinds": kinds}, &g)
+	return g, err
+}
+
 // Apply applies changes (needs graph:write:<kinds> for every changed kind).
 func (graphAPI) Apply(ops *GraphOps) (ApplyResult, error) {
 	var r ApplyResult
@@ -159,6 +169,12 @@ func (graphAPI) Record(readings []Reading) (RecordResult, error) {
 	var r RecordResult
 	err := call("graph.record", map[string]any{"readings": readings}, &r)
 	return r, err
+}
+
+// Settings reads the plugin's options in this project (contributes.settings)
+// into out: the values the project owner saved, else the schema's defaults.
+func Settings(out any) error {
+	return call("settings.get", map[string]any{}, out)
 }
 
 type kvAPI struct{}

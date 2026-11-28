@@ -76,6 +76,27 @@ plugin may use its own `id:` from the source instead.
 sets its first size, and `"live": true` runs the element there instead of only the picture
 (polls, for example).
 
+**Pictures from the graph:** with `graph:read`, `block_render` may read the project's entries
+(`pdk.Graph.Subgraph("relative", "place")` returns entities of the kinds and the edges between
+them in one call). The host draws the picture again when the graph changes. `in.Public` is true
+when the picture is for readers outside the project (publications, shared single pages, guests):
+leave out what must stay inside the project.
+
+## Settings per project
+
+A plugin with options declares a JSON Schema file:
+
+```json
+"contributes": { "settings": "schemas/settings.json" }
+```
+
+Top-level properties of type `boolean`, `string` (with or without `enum`), `integer` or
+`number` become a form in the project's plugin settings (project owners), with `title`,
+`description` and `default`. Translate texts with
+`"x-i18n": { "de": { "title": "…", "description": "…", "enum": { "value": "Label" } } }`
+(also in kind schemas). The backend reads the values with `pdk.Settings(&opts)`: what the owner
+saved, else the defaults.
+
 ## Publishing to the store
 
 Every upload goes into the store's review queue; nothing is published without a moderator (ADR-0074).

@@ -1,6 +1,11 @@
 package pdk
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
+
+var sprintf = fmt.Sprintf
 
 func TestManifestTypes(t *testing.T) {
 	if _, err := ParseManifest([]byte(`{"type":"theme","id":"de.example.forest","name":"Forest","version":"1.0.0","engines":{"phoedox":">=1.0.0"}}`)); err != nil {
@@ -33,6 +38,16 @@ func TestManifestBlocks(t *testing.T) {
 	} {
 		if _, err := ParseManifest([]byte(c)); err == nil {
 			t.Errorf("%s: accepted", name)
+		}
+	}
+}
+
+func TestManifestSettings(t *testing.T) {
+	base := `{"id":"com.phoedox.genealogy","name":"Family tree","version":"1.0.0","hostApi":"1","engines":{"phoedox":">=1.0.0"},"contributes":{"settings":%q}}`
+	for path, ok := range map[string]bool{"schemas/settings.json": true, "settings.json": true, "../x.json": false, "/abs.json": false, "settings.yaml": false} {
+		_, err := ParseManifest([]byte(sprintf(base, path)))
+		if (err == nil) != ok {
+			t.Errorf("settings %q: err %v, want ok=%v", path, err, ok)
 		}
 	}
 }

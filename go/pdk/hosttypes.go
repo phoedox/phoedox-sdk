@@ -94,6 +94,20 @@ type BlockRender struct {
 	Locale string `json:"locale,omitempty"`
 	// Width is a hint in pixels; the SVG should scale (viewBox).
 	Width int `json:"width,omitempty"`
+	// Public is true when the picture is for readers outside the project:
+	// publications, shared single pages and guests. Plugins leave out what
+	// must stay inside the project (e.g. living people in a family tree).
+	Public bool `json:"public,omitempty"`
+}
+
+// Subgraph is a part of the knowledge graph: entities of some kinds and
+// the edges between them (Graph.Subgraph).
+type Subgraph struct {
+	Entities []Entity `json:"entities"`
+	Edges    []Edge   `json:"edges"`
+	// Truncated is set when the project has more entities than one call
+	// returns (5000).
+	Truncated bool `json:"truncated,omitempty"`
 }
 
 // BlockProblem is a finding in a block's source; Line counts from 1.
