@@ -216,6 +216,9 @@ export interface ManifestPage {
   template: string;
   /** Translations by language code. */
   i18n?: Record<string, Texts>;
+  /** Picture in the package (SVG, PNG or WebP, about 4:3) for the type picker; previewDark for dark themes. */
+  preview?: string;
+  previewDark?: string;
 }
 
 export interface ManifestImporter {
