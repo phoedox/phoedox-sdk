@@ -412,6 +412,68 @@
             }
           },
           "description": "Importers (ADR-0098): entries in the project's import dialog; people upload a file and the plugin's tool imports it."
+        },
+        "documentTypes": {
+          "type": "array",
+          "description": "Document types (ADR-0087): the element shows and edits a document; its content is a JSON object Phoedox stores. Optional backend export doc_validate checks content before it is saved.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "element"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]{1,29}$",
+                "description": "The document type; core types cannot be taken over."
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "icon": {
+                "type": "string",
+                "description": "Lucide icon name"
+              },
+              "element": {
+                "type": "string",
+                "pattern": "^phx-[a-z0-9]+(-[a-z0-9]+)*$",
+                "description": "The frontend element that shows the document (gets project, doc, content, editable, locale; sends phx-change {content})."
+              },
+              "i18n": {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  }
+                },
+                "description": "Translations by language code, e.g. {\"de\": {\"label\": …, \"description\": …}}."
+              },
+              "wide": {
+                "type": "boolean",
+                "description": "The element uses the full width of the page."
+              }
+            }
+          }
         }
       }
     },

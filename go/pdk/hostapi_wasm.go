@@ -208,3 +208,31 @@ func (kvAPI) Get(key string, out any) (found bool, err error) {
 func (kvAPI) Set(key string, value any) error {
 	return call("kv.set", map[string]any{"key": key, "value": value}, nil)
 }
+
+type docsAPI struct{}
+
+// Docs reads and writes the project's documents (ADR-0087).
+var Docs docsAPI
+
+// List lists the documents (without content), all or of one type (needs docs:read).
+func (docsAPI) List(typ string) ([]Doc, error) {
+	var ds []Doc
+	err := call("docs.list", map[string]string{"type": typ}, &ds)
+	return ds, err
+}
+
+// Get returns a document with content by slug or id (needs docs:read).
+func (docsAPI) Get(ref string) (Doc, error) {
+	var d Doc
+	err := call("docs.get", map[string]string{"ref": ref}, &d)
+	return d, err
+}
+
+// Save creates a document (Ref empty) or changes one (needs
+// docs:write:<types>). It runs with the rights of the person who called
+// the plugin; AI calls may become suggestions (see DocResult).
+func (docsAPI) Save(d DocSave) (DocResult, error) {
+	var r DocResult
+	err := call("docs.save", d, &r)
+	return r, err
+}

@@ -104,6 +104,29 @@ type Contributes struct {
 	// Importers appear in the project's import dialog (ADR-0098): people
 	// choose one, upload a file and the plugin's tool imports it.
 	Importers []Importer `json:"importers,omitempty"`
+	// DocumentTypes are types of documents (ADR-0087): the frontend element
+	// shows and edits a document; its content is a JSON object Phoedox
+	// stores. Optional backend exports: doc_validate checks content before
+	// it is saved (from the web app, AI clients or other plugins).
+	DocumentTypes []DocType `json:"documentTypes,omitempty"`
+}
+
+// DocType is a document type a plugin adds. The element gets the
+// properties project, doc, content, editable and locale and sends changes
+// as a "phx-change" event with {content}.
+type DocType struct {
+	// ID is the document type: 2–30 lowercase letters and digits; core
+	// types (markdown, board, whiteboard …) cannot be taken over.
+	ID          string `json:"id"`
+	Label       string `json:"label"`
+	Description string `json:"description,omitempty"`
+	// Icon is a Lucide name.
+	Icon string `json:"icon,omitempty"`
+	// Element is the frontend element (phx-<name>) that shows the document.
+	Element string           `json:"element"`
+	I18n    map[string]Texts `json:"i18n,omitempty"`
+	// Wide: the element uses the full width of the page.
+	Wide bool `json:"wide,omitempty"`
 }
 
 // Texts are a label and description in another language (by language code).
@@ -398,6 +421,20 @@ func (m Manifest) validatePages() error {
 			if !kindRe.MatchString(e[1]) {
 				return fmt.Errorf("manifest: page %s: {{entity:%s}} must name a kind", p.ID, e[1])
 			}
+		}
+	}
+	for _, d := range m.Contributes.DocumentTypes {
+		switch {
+		case !blockRe.MatchString(d.ID) || seen["d:"+d.ID]:
+			return fmt.Errorf("manifest: document type %q must be a unique id of 2–30 lowercase letters and digits", d.ID)
+		case !elementRe.MatchString(d.Element):
+			return fmt.Errorf("manifest: document type %s: element %q must be phx-<name>", d.ID, d.Element)
+		case m.Frontend == nil:
+			return fmt.Errorf("manifest: document type %s needs a frontend that defines %s", d.ID, d.Element)
+		}
+		seen["d:"+d.ID] = true
+		if err := texts("document type", d.ID, d.Label, d.Description, d.Icon, d.I18n); err != nil {
+			return err
 		}
 	}
 	for _, im := range m.Contributes.Importers {

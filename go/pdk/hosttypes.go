@@ -197,3 +197,60 @@ type RecordResult struct {
 	Recorded int `json:"recorded"`
 	Skipped  int `json:"skipped"`
 }
+
+// Doc is a project document (Docs.List, Docs.Get). Content is the
+// type's content: {"markdown": …} for pages, the JSON object of a plugin's
+// document type, the whiteboard, board … for other types.
+type Doc struct {
+	ID       string          `json:"id"`
+	Type     string          `json:"type"`
+	Slug     string          `json:"slug"`
+	Title    string          `json:"title"`
+	Category string          `json:"category,omitempty"`
+	Version  int             `json:"version"`
+	Content  json.RawMessage `json:"content,omitempty"`
+}
+
+// DocSave creates (Ref empty) or changes a document. Content is the type's
+// content (a whiteboard, a plugin document's object …); pages may give
+// Markdown instead. ExpectVersion refuses the change when the document
+// changed since.
+type DocSave struct {
+	Ref           string          `json:"ref,omitempty"`
+	Type          string          `json:"type,omitempty"`
+	Title         string          `json:"title,omitempty"`
+	Category      string          `json:"category,omitempty"`
+	Markdown      *string         `json:"markdown,omitempty"`
+	Content       json.RawMessage `json:"content,omitempty"`
+	ExpectVersion int             `json:"expectVersion,omitempty"`
+}
+
+// DocResult is what Docs.Save did: Applied with the Document, or a
+// Suggestion a person still accepts.
+type DocResult struct {
+	Applied    bool            `json:"applied"`
+	Document   *Doc            `json:"document,omitempty"`
+	Suggestion json.RawMessage `json:"suggestion,omitempty"`
+}
+
+// DocValidateInput is the input of the doc_validate export.
+type DocValidateInput struct {
+	Type    string          `json:"type"`
+	Content json.RawMessage `json:"content"`
+	Project string          `json:"project"`
+}
+
+// DocValidateResult is doc_validate's answer: Problems with severity
+// "error" (the default) refuse the content; Content, if set, is stored
+// instead (e.g. cleaned up).
+type DocValidateResult struct {
+	Content  json.RawMessage `json:"content,omitempty"`
+	Problems []DocProblem    `json:"problems,omitempty"`
+}
+
+// DocProblem is a problem of a document's content.
+type DocProblem struct {
+	Path     string `json:"path,omitempty"`
+	Message  string `json:"message"`
+	Severity string `json:"severity,omitempty"`
+}

@@ -131,6 +131,35 @@ for the preview and again with `dry_run: false`, and returns a summary object
 }] }
 ```
 
+## Document types (ADR-0087)
+
+A plugin can add a **type of document** (a floor plan, a process model, a checklist …).
+Its documents appear in the sidebar with the type's icon, people create them under
+New → Page, and the plugin's frontend element shows and edits them. The content is a
+JSON object that Phoedox stores, versions, searches (all texts in it) and exports.
+
+```json
+"frontend": { "module": "frontend/index.js" },
+"contributes": { "documentTypes": [{
+  "id": "checklist", "label": "Checklist", "icon": "list-checks",
+  "element": "phx-checklist", "wide": false,
+  "i18n": { "de": { "label": "Checkliste" } }
+}] }
+```
+
+The element gets the properties `project`, `doc`, `content`, `editable` and `locale`
+and sends changes with `emitDocChange(this, content)` from `@phoedox/sdk`; Phoedox
+saves them after a short pause and sets `doc` and `content` again.
+
+An optional backend export `doc_validate` checks every write (from the web app, AI
+clients through `create_document`/`update_document` with `content`, or other plugins).
+It gets `pdk.DocValidateInput` and answers `pdk.DocValidateResult`: problems with
+severity `error` refuse the content, `content` replaces it (for clean-ups).
+
+Backends read and write documents with `pdk.Docs.List(type)`, `pdk.Docs.Get(ref)` and
+`pdk.Docs.Save(pdk.DocSave{…})` (permissions `docs:read`, `docs:write:<types>`). Writes
+run with the rights of the person who called the plugin.
+
 ## Publishing to the store
 
 Every upload goes into the store's review queue; nothing is published without a moderator (ADR-0074).

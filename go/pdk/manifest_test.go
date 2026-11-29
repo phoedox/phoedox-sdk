@@ -90,3 +90,23 @@ func TestManifestPagePreview(t *testing.T) {
 		}
 	}
 }
+
+func TestManifestDocumentTypes(t *testing.T) {
+	base := `{"id":"com.phoedox.floorplan","name":"Floor plan","version":"1.0.0","hostApi":"1","engines":{"phoedox":">=1.0.0"},%s"contributes":{"documentTypes":[%s]}}`
+	fe := `"frontend":{"module":"frontend/index.js"},`
+	m, err := ParseManifest([]byte(sprintf(base, fe, `{"id":"plan","label":"Floor plan","icon":"land-plot","element":"phx-plan","wide":true,"i18n":{"de":{"label":"Grundriss"}}}`)))
+	if err != nil || len(m.Contributes.DocumentTypes) != 1 || !m.Contributes.DocumentTypes[0].Wide || m.Contributes.DocumentTypes[0].I18n["de"].Label != "Grundriss" {
+		t.Fatalf("document types: %v %+v", err, m.Contributes)
+	}
+	for name, c := range map[string][2]string{
+		"no frontend": {"", `{"id":"plan","label":"Plan","element":"phx-plan"}`},
+		"bad element": {fe, `{"id":"plan","label":"Plan","element":"plan"}`},
+		"bad id":      {fe, `{"id":"Plan","label":"Plan","element":"phx-plan"}`},
+		"no label":    {fe, `{"id":"plan","label":" ","element":"phx-plan"}`},
+		"duplicate":   {fe, `{"id":"plan","label":"A","element":"phx-a"},{"id":"plan","label":"B","element":"phx-b"}`},
+	} {
+		if _, err := ParseManifest([]byte(sprintf(base, c[0], c[1]))); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+}
