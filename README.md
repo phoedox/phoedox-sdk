@@ -78,7 +78,9 @@ sets its first size, and `"live": true` runs the element there instead of only t
 
 **Pictures from the graph:** with `graph:read`, `block_render` may read the project's entries
 (`pdk.Graph.Subgraph("relative", "place")` returns entities of the kinds and the edges between
-them in one call). The host draws the picture again when the graph changes. `in.Public` is true
+them in one call; `pdk.Graph.Status("rack-basement", …)` returns the live status ok, warn, down
+or unknown of entries, as on the status tiles). The host draws the picture again when the graph
+changes; a block that shows live status lets its element refresh, e.g. through a tool. `in.Public` is true
 when the picture is for readers outside the project (publications, shared single pages, guests):
 leave out what must stay inside the project.
 

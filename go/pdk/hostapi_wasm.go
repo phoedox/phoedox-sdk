@@ -155,6 +155,15 @@ func (graphAPI) Subgraph(kinds ...string) (Subgraph, error) {
 	return g, err
 }
 
+// Status returns the live status of entries by slug or id (needs
+// graph:read): ok, warn, down or unknown, from agents, checks and readings,
+// the same as the status tiles of pages. At most 500 entries per call.
+func (graphAPI) Status(refs ...string) ([]EntryStatus, error) {
+	var s []EntryStatus
+	err := call("graph.status", map[string]any{"refs": refs}, &s)
+	return s, err
+}
+
 // Apply applies changes (needs graph:write:<kinds> for every changed kind).
 func (graphAPI) Apply(ops *GraphOps) (ApplyResult, error) {
 	var r ApplyResult

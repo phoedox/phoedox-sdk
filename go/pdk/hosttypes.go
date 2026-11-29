@@ -110,6 +110,18 @@ type Subgraph struct {
 	Truncated bool `json:"truncated,omitempty"`
 }
 
+// EntryStatus is the live status of an entry (Graph.Status).
+type EntryStatus struct {
+	// Ref is the slug or id as asked; Slug is the entry's slug ("" when
+	// there is no such entry).
+	Ref  string `json:"ref"`
+	Slug string `json:"slug,omitempty"`
+	// Status is ok, warn, down or unknown.
+	Status string `json:"status"`
+	// Reason is a short key why (e.g. status.agent_offline); may be empty.
+	Reason string `json:"reason,omitempty"`
+}
+
 // BlockProblem is a finding in a block's source; Line counts from 1.
 type BlockProblem struct {
 	Line    int    `json:"line,omitempty"`
