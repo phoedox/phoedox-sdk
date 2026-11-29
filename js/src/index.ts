@@ -200,6 +200,40 @@ export interface Contributes {
   pages?: ManifestPage[];
   /** Entries of the project's import dialog (ADR-0098). */
   importers?: ManifestImporter[];
+  /** Document types (ADR-0087): the element shows and edits a document; its content is a JSON object. */
+  documentTypes?: ManifestDocType[];
+}
+
+export interface ManifestDocType {
+  /** The document type: 2–30 lowercase letters and digits (not a core type). */
+  id: string;
+  label: string;
+  description?: string;
+  /** Lucide icon name. */
+  icon?: string;
+  /** The element (phx-<name>) that shows the document. */
+  element: string;
+  i18n?: Record<string, Texts>;
+  /** The element uses the full width of the page. */
+  wide?: boolean;
+}
+
+/**
+ * Properties Phoedox sets on the element of a document type (ADR-0087).
+ * Send changes with emitDocChange; Phoedox saves them after a short pause
+ * and sets doc and content again with the stored version.
+ */
+export interface DocTypeElement<C = Record<string, unknown>> extends HTMLElement {
+  project: string;
+  doc: { id: string; slug: string; type: string; title: string; version: number };
+  content: C;
+  editable: boolean;
+  locale: string;
+}
+
+/** Sends a document's new content to Phoedox (from a document type's element). */
+export function emitDocChange<C extends Record<string, unknown>>(el: HTMLElement, content: C) {
+  el.dispatchEvent(new CustomEvent("phx-change", { detail: { content }, bubbles: true, composed: true }));
 }
 
 /** Label and description in another language. */
