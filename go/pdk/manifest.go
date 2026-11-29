@@ -98,7 +98,52 @@ type Contributes struct {
 	// Settings. Texts may be translated with "x-i18n": {"de": {"title": …,
 	// "description": …, "enum": {"value": "label"}}}.
 	Settings string `json:"settings,omitempty"`
+	// Pages are page templates (ADR-0098): entries in the "new page" type
+	// picker that create a Markdown page from the template.
+	Pages []Page `json:"pages,omitempty"`
+	// Importers appear in the project's import dialog (ADR-0098): people
+	// choose one, upload a file and the plugin's tool imports it.
+	Importers []Importer `json:"importers,omitempty"`
 }
+
+// Texts are a label and description in another language (by language code).
+type Texts struct {
+	Label       string `json:"label,omitempty"`
+	Description string `json:"description,omitempty"`
+}
+
+// Page is a page template offered in the "new page" type picker.
+type Page struct {
+	ID          string `json:"id"`
+	Label       string `json:"label"`
+	Description string `json:"description,omitempty"`
+	// Icon is a Lucide name.
+	Icon string `json:"icon,omitempty"`
+	// Template is the page's Markdown (up to 64 KB). {{entity:<kind>}}
+	// asks for an entry of that kind and is replaced by its slug.
+	Template string `json:"template"`
+	// I18n translates label and description, e.g. {"de": {"label": …}}.
+	I18n map[string]Texts `json:"i18n,omitempty"`
+}
+
+// Importer is an entry of the import dialog. Tool is one of the plugin's
+// MCP tools; it is called with {content, filename, dry_run} (content as
+// text) and returns a summary. With dry_run it only counts.
+type Importer struct {
+	ID          string `json:"id"`
+	Label       string `json:"label"`
+	Description string `json:"description,omitempty"`
+	Icon        string `json:"icon,omitempty"`
+	// Accept lists file endings like .ged or .json.
+	Accept []string `json:"accept,omitempty"`
+	// Sources: file (default); url is reserved for later.
+	Sources []string         `json:"sources,omitempty"`
+	Tool    string           `json:"tool"`
+	I18n    map[string]Texts `json:"i18n,omitempty"`
+}
+
+// MaxTemplate is the largest page template in bytes.
+const MaxTemplate = 64 << 10
 
 // Block is a content block kind a plugin adds.
 type Block struct {
@@ -174,6 +219,10 @@ var (
 	logoRe    = regexp.MustCompile(`^[A-Za-z0-9_-][A-Za-z0-9._-]*\.svg$`)
 	blockRe   = regexp.MustCompile(`^[a-z][a-z0-9]{1,29}$`)
 	elementRe = regexp.MustCompile(`^phx-[a-z0-9]+(-[a-z0-9]+)*$`)
+	pageRe    = regexp.MustCompile(`^[a-z][a-z0-9-]{1,39}$`)
+	acceptRe  = regexp.MustCompile(`^\.[a-z0-9]{1,10}$`)
+	langRe    = regexp.MustCompile(`^[a-z]{2}(-[A-Z]{2})?$`)
+	entityRe  = regexp.MustCompile(`\{\{entity:([^}]*)\}\}`)
 	rangeRe   = regexp.MustCompile(`^((>=|<=|>|<|=)?\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?\s*)+$`)
 	maxMemory = 256
 )
@@ -254,6 +303,9 @@ func (m Manifest) Validate() error {
 			return fmt.Errorf("manifest: block %s: size must be 80–2000 wide and high", b.ID)
 		}
 	}
+	if err := m.validatePages(); err != nil {
+		return err
+	}
 	if s := m.Contributes.Settings; s != "" && (!strings.HasSuffix(s, ".json") || strings.Contains(s, "..") || strings.HasPrefix(s, "/")) {
 		return fmt.Errorf("manifest: settings %q must be a JSON Schema file in the package, like schemas/settings.json", s)
 	}
@@ -293,6 +345,70 @@ func (m Manifest) Validate() error {
 	for _, p := range m.Permissions {
 		if !permRe.MatchString(p) {
 			return fmt.Errorf("manifest: unknown permission %q", p)
+		}
+	}
+	return nil
+}
+
+// validatePages checks page templates and importers (ADR-0098).
+func (m Manifest) validatePages() error {
+	texts := func(what, id, label, desc, icon string, i18n map[string]Texts) error {
+		switch {
+		case strings.TrimSpace(label) == "" || utf8.RuneCountInString(label) > 60:
+			return fmt.Errorf("manifest: %s %s needs a label of at most 60 characters", what, id)
+		case utf8.RuneCountInString(desc) > 200:
+			return fmt.Errorf("manifest: %s %s: description longer than 200 characters", what, id)
+		case icon != "" && (len(icon) > 40 || !iconRe.MatchString(icon)):
+			return fmt.Errorf("manifest: %s %s: icon %q must be a Lucide name", what, id, icon)
+		}
+		for lang, t := range i18n {
+			if !langRe.MatchString(lang) || utf8.RuneCountInString(t.Label) > 60 || utf8.RuneCountInString(t.Description) > 200 {
+				return fmt.Errorf("manifest: %s %s: i18n %q needs a language code and texts of at most 60/200 characters", what, id, lang)
+			}
+		}
+		return nil
+	}
+	seen := map[string]bool{}
+	for _, p := range m.Contributes.Pages {
+		if !pageRe.MatchString(p.ID) || seen["p:"+p.ID] {
+			return fmt.Errorf("manifest: page %q must be a unique id of 2–40 lowercase letters, digits and -", p.ID)
+		}
+		seen["p:"+p.ID] = true
+		if err := texts("page", p.ID, p.Label, p.Description, p.Icon, p.I18n); err != nil {
+			return err
+		}
+		if strings.TrimSpace(p.Template) == "" || len(p.Template) > MaxTemplate {
+			return fmt.Errorf("manifest: page %s needs a template of at most %d bytes", p.ID, MaxTemplate)
+		}
+		for _, e := range entityRe.FindAllStringSubmatch(p.Template, -1) {
+			if !kindRe.MatchString(e[1]) {
+				return fmt.Errorf("manifest: page %s: {{entity:%s}} must name a kind", p.ID, e[1])
+			}
+		}
+	}
+	for _, im := range m.Contributes.Importers {
+		if !pageRe.MatchString(im.ID) || seen["i:"+im.ID] {
+			return fmt.Errorf("manifest: importer %q must be a unique id of 2–40 lowercase letters, digits and -", im.ID)
+		}
+		seen["i:"+im.ID] = true
+		if err := texts("importer", im.ID, im.Label, im.Description, im.Icon, im.I18n); err != nil {
+			return err
+		}
+		if !slices.ContainsFunc(m.Contributes.MCPTools, func(t MCPTool) bool { return t.Name == im.Tool }) {
+			return fmt.Errorf("manifest: importer %s: tool %q is not one of the plugin's mcpTools", im.ID, im.Tool)
+		}
+		if len(im.Accept) > 10 || len(im.Sources) > 2 {
+			return fmt.Errorf("manifest: importer %s: at most 10 file endings and 2 sources", im.ID)
+		}
+		for _, a := range im.Accept {
+			if !acceptRe.MatchString(a) {
+				return fmt.Errorf("manifest: importer %s: %q must be a file ending like .json", im.ID, a)
+			}
+		}
+		for _, src := range im.Sources {
+			if src != "file" && src != "url" {
+				return fmt.Errorf("manifest: importer %s: source %q must be file or url", im.ID, src)
+			}
 		}
 	}
 	return nil

@@ -269,6 +269,139 @@
             "pattern": "^(\\*|[a-z_]+\\.(\\*|[a-z_]+))$|^schedule:every=\\d+(s|m|h)$",
             "description": "schedule:every=60s (at least 30 s) or an event type like entity.saved, entity.*"
           }
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "template"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{1,39}$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "icon": {
+                "type": "string",
+                "description": "Lucide icon name"
+              },
+              "template": {
+                "type": "string",
+                "maxLength": 65536,
+                "description": "Markdown of the new page; {{entity:<kind>}} asks for an entry of that kind and is replaced by its slug."
+              },
+              "i18n": {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  }
+                },
+                "description": "Translations by language code, e.g. {\"de\": {\"label\": …, \"description\": …}}."
+              }
+            }
+          },
+          "description": "Page templates (ADR-0098): entries in the \"new page\" type picker that create a Markdown page from the template."
+        },
+        "importers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "tool"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{1,39}$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "icon": {
+                "type": "string",
+                "description": "Lucide icon name"
+              },
+              "accept": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "type": "string",
+                  "pattern": "^\\.[a-z0-9]{1,10}$"
+                },
+                "description": "File endings, e.g. .ged"
+              },
+              "sources": {
+                "type": "array",
+                "maxItems": 2,
+                "items": {
+                  "enum": [
+                    "file",
+                    "url"
+                  ]
+                },
+                "description": "Where the data comes from: file (default); url is reserved for later."
+              },
+              "tool": {
+                "type": "string",
+                "description": "One of the plugin's mcpTools; called with {content, filename, dry_run} and returns a summary."
+              },
+              "i18n": {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  }
+                },
+                "description": "Translations by language code, e.g. {\"de\": {\"label\": …, \"description\": …}}."
+              }
+            }
+          },
+          "description": "Importers (ADR-0098): entries in the project's import dialog; people upload a file and the plugin's tool imports it."
         }
       }
     },

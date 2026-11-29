@@ -51,3 +51,27 @@ func TestManifestSettings(t *testing.T) {
 		}
 	}
 }
+
+func TestManifestPagesAndImporters(t *testing.T) {
+	base := `{"id":"com.phoedox.genealogy","name":"Family tree","version":"1.0.0","hostApi":"1","engines":{"phoedox":">=1.0.0"},"contributes":{"mcpTools":[{"name":"genealogy.import_json"}],%s}}`
+	ok := sprintf(base, `"pages":[{"id":"family-tree","label":"Family tree","icon":"git-fork","template":"`+"```familytree\\n@{{entity:relative}}\\n```"+`","i18n":{"de":{"label":"Stammbaum"}}}],
+		"importers":[{"id":"json","label":"Family tree (JSON)","accept":[".json"],"sources":["file"],"tool":"genealogy.import_json"}]`)
+	m, err := ParseManifest([]byte(ok))
+	if err != nil || len(m.Contributes.Pages) != 1 || m.Contributes.Pages[0].I18n["de"].Label != "Stammbaum" || m.Contributes.Importers[0].Tool != "genealogy.import_json" {
+		t.Fatalf("pages/importers: %v %+v", err, m.Contributes)
+	}
+	for name, c := range map[string]string{
+		"page without template": `"pages":[{"id":"tree","label":"Tree","template":" "}]`,
+		"page bad id":           `"pages":[{"id":"Tree","label":"Tree","template":"x"}]`,
+		"page bad entity kind":  `"pages":[{"id":"tree","label":"Tree","template":"{{entity:Bad Kind}}"}]`,
+		"page bad language":     `"pages":[{"id":"tree","label":"Tree","template":"x","i18n":{"german":{"label":"x"}}}]`,
+		"importer unknown tool": `"importers":[{"id":"json","label":"JSON","tool":"genealogy.nope"}]`,
+		"importer bad ending":   `"importers":[{"id":"json","label":"JSON","accept":["json"],"tool":"genealogy.import_json"}]`,
+		"importer bad source":   `"importers":[{"id":"json","label":"JSON","sources":["ftp"],"tool":"genealogy.import_json"}]`,
+		"duplicate page":        `"pages":[{"id":"tree","label":"A","template":"x"},{"id":"tree","label":"B","template":"y"}]`,
+	} {
+		if _, err := ParseManifest([]byte(sprintf(base, c))); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+}

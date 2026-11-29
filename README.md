@@ -97,6 +97,34 @@ Top-level properties of type `boolean`, `string` (with or without `enum`), `inte
 (also in kind schemas). The backend reads the values with `pdk.Settings(&opts)`: what the owner
 saved, else the defaults.
 
+## Page templates and importers (ADR-0098)
+
+**Page templates** appear in the "new page" type picker next to the built-in types and
+create a Markdown page from the template. `{{entity:<kind>}}` asks for an entry of that
+kind and is replaced by its slug:
+
+```json
+"contributes": { "pages": [{
+  "id": "family-tree", "label": "Family tree", "icon": "git-fork",
+  "description": "Ancestors and descendants of one person.",
+  "template": "```familytree\n@{{entity:relative}}\n```\n",
+  "i18n": { "de": { "label": "Stammbaum", "description": "Vorfahren und Nachkommen einer Person." } }
+}] }
+```
+
+**Importers** appear in the project's import dialog (New → Import). People choose one,
+upload a file and see a preview before importing. `tool` is one of the plugin's MCP
+tools; it is called with `{"content": "<file as text>", "filename": "…", "dry_run": true}`
+for the preview and again with `dry_run: false`, and returns a summary object
+(numbers and lists of names are shown as they are):
+
+```json
+"contributes": { "importers": [{
+  "id": "gedcom", "label": "Family tree (GEDCOM)", "icon": "git-fork",
+  "accept": [".ged"], "sources": ["file"], "tool": "genealogy.import_gedcom"
+}] }
+```
+
 ## Publishing to the store
 
 Every upload goes into the store's review queue; nothing is published without a moderator (ADR-0074).
