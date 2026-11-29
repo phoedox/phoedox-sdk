@@ -196,6 +196,40 @@ export interface Contributes {
    * them in the project's plugin settings; the backend reads them with pdk.Settings.
    */
   settings?: string;
+  /** Page templates in the "new page" type picker (ADR-0098). */
+  pages?: ManifestPage[];
+  /** Entries of the project's import dialog (ADR-0098). */
+  importers?: ManifestImporter[];
+}
+
+/** Label and description in another language. */
+export interface Texts { label?: string; description?: string }
+
+export interface ManifestPage {
+  /** 2–40 lowercase letters, digits and -. */
+  id: string;
+  label: string;
+  description?: string;
+  /** Lucide icon name. */
+  icon?: string;
+  /** Markdown of the new page (≤ 64 KB); {{entity:<kind>}} asks for an entry and becomes its slug. */
+  template: string;
+  /** Translations by language code. */
+  i18n?: Record<string, Texts>;
+}
+
+export interface ManifestImporter {
+  id: string;
+  label: string;
+  description?: string;
+  icon?: string;
+  /** File endings like ".ged". */
+  accept?: string[];
+  /** file (default); url is reserved for later. */
+  sources?: ("file" | "url")[];
+  /** One of the plugin's mcpTools; called with {content, filename, dry_run}. */
+  tool: string;
+  i18n?: Record<string, Texts>;
 }
 
 export interface ManifestBlock {
