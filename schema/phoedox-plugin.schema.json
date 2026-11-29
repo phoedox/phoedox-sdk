@@ -322,6 +322,16 @@
                   }
                 },
                 "description": "Translations by language code, e.g. {\"de\": {\"label\": …, \"description\": …}}."
+              },
+              "preview": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._/-]*\\.(svg|png|webp)$",
+                "description": "Picture in the package (SVG, PNG or WebP, about 4:3, shown 92 px high) for the type picker; without it the icon is shown."
+              },
+              "previewDark": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._/-]*\\.(svg|png|webp)$",
+                "description": "Variant of preview for dark themes."
               }
             }
           },

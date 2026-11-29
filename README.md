@@ -108,9 +108,13 @@ kind and is replaced by its slug:
   "id": "family-tree", "label": "Family tree", "icon": "git-fork",
   "description": "Ancestors and descendants of one person.",
   "template": "```familytree\n@{{entity:relative}}\n```\n",
-  "i18n": { "de": { "label": "Stammbaum", "description": "Vorfahren und Nachkommen einer Person." } }
+  "i18n": { "de": { "label": "Stammbaum", "description": "Vorfahren und Nachkommen einer Person." } },
+  "preview": "previews/family-tree.svg", "previewDark": "previews/family-tree-dark.svg"
 }] }
 ```
+
+`preview` (optional) is a picture in the package, about 4:3 and shown 92 px high in the
+type picker, like the built-in types; `previewDark` is its variant for dark themes.
 
 **Importers** appear in the project's import dialog (New → Import). People choose one,
 upload a file and see a preview before importing. `tool` is one of the plugin's MCP

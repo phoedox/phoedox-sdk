@@ -75,3 +75,18 @@ func TestManifestPagesAndImporters(t *testing.T) {
 		}
 	}
 }
+
+func TestManifestPagePreview(t *testing.T) {
+	base := `{"id":"com.phoedox.genealogy","name":"Family tree","version":"1.0.0","hostApi":"1","engines":{"phoedox":">=1.0.0"},"contributes":{"pages":[{"id":"tree","label":"Tree","template":"x"%s}]}}`
+	for c, ok := range map[string]bool{
+		`,"preview":"previews/tree.svg","previewDark":"previews/tree-dark.svg"`: true,
+		`,"preview":"tree.png"`:              true,
+		`,"preview":"../tree.svg"`:           false,
+		`,"preview":"tree.gif"`:              false,
+		`,"previewDark":"previews/dark.svg"`: false,
+	} {
+		if _, err := ParseManifest([]byte(sprintf(base, c))); (err == nil) != ok {
+			t.Errorf("%s: err %v, want ok=%v", c, err, ok)
+		}
+	}
+}

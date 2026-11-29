@@ -124,6 +124,11 @@ type Page struct {
 	Template string `json:"template"`
 	// I18n translates label and description, e.g. {"de": {"label": …}}.
 	I18n map[string]Texts `json:"i18n,omitempty"`
+	// Preview is a picture in the package (SVG, PNG or WebP, about 4:3,
+	// shown 92 px high) for the type picker; PreviewDark is its variant for
+	// dark themes. Without it the picker shows the icon.
+	Preview     string `json:"preview,omitempty"`
+	PreviewDark string `json:"previewDark,omitempty"`
 }
 
 // Importer is an entry of the import dialog. Tool is one of the plugin's
@@ -220,6 +225,7 @@ var (
 	blockRe   = regexp.MustCompile(`^[a-z][a-z0-9]{1,29}$`)
 	elementRe = regexp.MustCompile(`^phx-[a-z0-9]+(-[a-z0-9]+)*$`)
 	pageRe    = regexp.MustCompile(`^[a-z][a-z0-9-]{1,39}$`)
+	previewRe = regexp.MustCompile(`^[A-Za-z0-9_-][A-Za-z0-9._/-]*\.(svg|png|webp)$`)
 	acceptRe  = regexp.MustCompile(`^\.[a-z0-9]{1,10}$`)
 	langRe    = regexp.MustCompile(`^[a-z]{2}(-[A-Z]{2})?$`)
 	entityRe  = regexp.MustCompile(`\{\{entity:([^}]*)\}\}`)
@@ -379,6 +385,14 @@ func (m Manifest) validatePages() error {
 		}
 		if strings.TrimSpace(p.Template) == "" || len(p.Template) > MaxTemplate {
 			return fmt.Errorf("manifest: page %s needs a template of at most %d bytes", p.ID, MaxTemplate)
+		}
+		for _, f := range []string{p.Preview, p.PreviewDark} {
+			if f != "" && (!previewRe.MatchString(f) || strings.Contains(f, "..")) {
+				return fmt.Errorf("manifest: page %s: preview %q must be an SVG, PNG or WebP file in the package", p.ID, f)
+			}
+		}
+		if p.PreviewDark != "" && p.Preview == "" {
+			return fmt.Errorf("manifest: page %s: previewDark needs preview", p.ID)
 		}
 		for _, e := range entityRe.FindAllStringSubmatch(p.Template, -1) {
 			if !kindRe.MatchString(e[1]) {
