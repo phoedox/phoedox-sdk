@@ -195,6 +195,24 @@ func Pack(dir, outDir string, build bool) (string, error) {
 		}
 		files[l] = b
 	}
+	// Preview pictures of page templates (ADR-0098); SVGs are checked like logos.
+	for _, pg := range m.Contributes.Pages {
+		for _, f := range []string{pg.Preview, pg.PreviewDark} {
+			if f == "" {
+				continue
+			}
+			b, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(f)))
+			if err != nil {
+				return "", fmt.Errorf("page %s preview %s: %w", pg.ID, f, err)
+			}
+			if strings.HasSuffix(f, ".svg") {
+				if err := pdk.CheckSVG(b); err != nil {
+					return "", fmt.Errorf("%s: %w", f, err)
+				}
+			}
+			files[path.Clean(f)] = b
+		}
+	}
 	data, err := tarGz(files)
 	if err != nil {
 		return "", err
