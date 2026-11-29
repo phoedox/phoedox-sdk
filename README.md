@@ -160,6 +160,20 @@ Backends read and write documents with `pdk.Docs.List(type)`, `pdk.Docs.Get(ref)
 `pdk.Docs.Save(pdk.DocSave{…})` (permissions `docs:read`, `docs:write:<types>`). Writes
 run with the rights of the person who called the plugin.
 
+## Reading uploaded documents and asking the AI
+
+Importers get the file from the import dialog as `pdk.ImportFile`: text files in
+`content`, binary files (Excel, PDF, Word …) as `content_base64`; `Bytes()` returns
+either.
+
+- `pdk.Text.Extract(data, filename)` reads a document's text: PDF page by page (with
+  `pdftotext` when the server has it, otherwise a built-in reader for PDFs with a text
+  layer), Word (.docx), OpenDocument text (.odt) and plain text. No permission needed.
+- `pdk.AI.Ask(system, prompt, maxTokens)` asks the project's AI (permission `ai:use`).
+  It runs as a background job of the plugin and counts against the project's monthly
+  AI budget; without one the call fails with code `invalid`, so keep a way without AI.
+  Ship prompts as files in the plugin (`//go:embed`), not in code.
+
 ## Publishing to the store
 
 Every upload goes into the store's review queue; nothing is published without a moderator (ADR-0074).

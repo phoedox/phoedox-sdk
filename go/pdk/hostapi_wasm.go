@@ -236,3 +236,32 @@ func (docsAPI) Save(d DocSave) (DocResult, error) {
 	err := call("docs.save", d, &r)
 	return r, err
 }
+
+type textAPI struct{}
+
+// Text reads uploaded documents (ADR-0094).
+var Text textAPI
+
+// Extract reads the text of a document: PDF (page by page), Word (.docx),
+// OpenDocument text (.odt) or plain text. No permission is needed: it only
+// reads the bytes it is given.
+func (textAPI) Extract(data []byte, filename string) (TextResult, error) {
+	var r TextResult
+	err := call("text.extract", map[string]any{"data": data, "filename": filename}, &r)
+	return r, err
+}
+
+type aiAPI struct{}
+
+// AI asks the AI of the project (needs ai:use). It runs as a background
+// job of the plugin and counts against the project's monthly AI budget;
+// an error with code invalid tells that the project has no AI for it.
+var AI aiAPI
+
+// Ask sends instructions (system) and a prompt and returns the answer text.
+// maxTokens limits the answer (0: 1500, at most 16000).
+func (aiAPI) Ask(system, prompt string, maxTokens int) (string, error) {
+	var s string
+	err := call("ai.ask", map[string]any{"system": system, "prompt": prompt, "maxTokens": maxTokens}, &s)
+	return s, err
+}

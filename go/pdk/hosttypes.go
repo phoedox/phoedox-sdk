@@ -1,6 +1,7 @@
 package pdk
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"time"
 )
@@ -253,4 +254,30 @@ type DocProblem struct {
 	Path     string `json:"path,omitempty"`
 	Message  string `json:"message"`
 	Severity string `json:"severity,omitempty"`
+}
+
+// TextResult is the text of an uploaded document (Text.Extract). Pages is
+// set for PDFs, one entry per page.
+type TextResult struct {
+	Format    string   `json:"format"` // pdf | docx | odt | text
+	Text      string   `json:"text"`
+	Pages     []string `json:"pages,omitempty"`
+	Truncated bool     `json:"truncated,omitempty"`
+}
+
+// ImportFile is what the import dialog sends to an importer's tool (ADR-0098):
+// text files as Content, binary files (Excel, PDF, Word …) as ContentBase64.
+type ImportFile struct {
+	Content       string `json:"content"`
+	ContentBase64 string `json:"content_base64,omitempty"`
+	Filename      string `json:"filename"`
+	DryRun        bool   `json:"dry_run"`
+}
+
+// Bytes returns the file's content.
+func (f ImportFile) Bytes() ([]byte, error) {
+	if f.ContentBase64 != "" {
+		return base64.StdEncoding.DecodeString(f.ContentBase64)
+	}
+	return []byte(f.Content), nil
 }
