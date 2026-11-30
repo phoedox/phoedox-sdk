@@ -44,11 +44,26 @@ export interface PhoedoxSdk {
     /** CSS color of a kind group (a theme token). */
     groupColor(group: string): string;
   };
+  /** The current project as the reader sees it (null outside a project). */
+  project(): { slug: string; name: string; role: string; mainLocale: string } | null;
+  /** Read-only links to a page for people without an account (editors), like Share. */
+  share: { create(doc: string, options?: { label?: string; days?: number }): Promise<{ url: string; expiresAt: string | null }> };
+  /** A QR code of the text as SVG (drawn by Phoedox, nothing leaves the instance). */
+  qr(text: string): Promise<string>;
+  /** Calls fn when something in the project changes (pages, entries, cards …); returns the stop function. */
+  live: { onChange(fn: () => void): () => void };
   /** Runs a tool of this plugin's backend in the current project with the user's rights. */
   tool<T = unknown>(name: string, input: unknown): Promise<T>;
   ui: {
     /** A short message; "error" shows it as a failure. */
     toast(message: string, kind?: "info" | "error"): void;
+    /** Markdown of the project as sanitized HTML (links and mentions resolved), e.g. to print pages. */
+    markdown(md: string, doc?: string): string;
+    /**
+     * Phoedox's own view of a page or other document; kiosk shows it without editing, for a wall
+     * display. The element updates live and has reload().
+     */
+    documentView(doc: string, options?: { kiosk?: boolean }): HTMLElement & { reload(): Promise<void> };
     /** The language of the interface ("de", "en", …), for the plugin's own texts. */
     locale(): string;
     /** Opens a page of the current project in the app, e.g. "d/<slug>" or "e/<entry>". */
@@ -248,6 +263,10 @@ export interface Contributes {
   importers?: ManifestImporter[];
   /** Document types (ADR-0087): the element shows and edits a document; its content is a JSON object. */
   documentTypes?: ManifestDocType[];
+    /** Tabs of a project, full-screen views and buttons on documents that open a view (ADR-0087). */
+    tabs?: TabDef[];
+    screens?: ScreenDef[];
+    documentActions?: DocActionDef[];
 }
 
 export interface ManifestDocType {
@@ -306,6 +325,24 @@ export function emitDocCursor(el: HTMLElement, cursor?: unknown) {
 export function emitDocChange<C extends Record<string, unknown>>(el: HTMLElement, content: C) {
   el.dispatchEvent(new CustomEvent("phx-change", { detail: { content }, bubbles: true, composed: true }));
 }
+
+/**
+ * A tab of a project (manifest contributes.tabs): an entry in the project's navigation that shows
+ * the element as a page of the project (/p/<project>/t/<id>). Phoedox sets project.
+ */
+export interface TabDef { id: string; label: string; description?: string; icon?: string; element: string; i18n?: Record<string, Texts> }
+
+/**
+ * A full-screen view without the app around it (contributes.screens), e.g. a wall display:
+ * /x/<project>/<id>/<rest>. Phoedox sets project, path (the rest) and params (the query).
+ */
+export interface ScreenDef { id: string; label: string; description?: string; icon?: string; element: string; i18n?: Record<string, Texts> }
+
+/** A button on every document that opens a screen for it (/x/<project>/<screen>/<document slug>). */
+export interface DocActionDef { id: string; label: string; icon?: string; screen: string; i18n?: Record<string, Texts> }
+
+/** Properties Phoedox sets on a screen's element. */
+export interface ScreenElement extends HTMLElement { project: string; path: string; params: URLSearchParams }
 
 /** Label and description in another language. */
 export interface Texts { label?: string; description?: string }
