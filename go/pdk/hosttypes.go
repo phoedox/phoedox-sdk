@@ -249,6 +249,41 @@ type DocValidateResult struct {
 	Problems []DocProblem    `json:"problems,omitempty"`
 }
 
+// DocSavedInput is the input of the doc_saved export: a document of the
+// plugin's type was saved (published, not a draft). It runs with the rights
+// of the person who saved it, through the plugin's permissions, e.g. to keep
+// entries of the graph in step with the document. Errors are only logged.
+type DocSavedInput struct {
+	Type    string          `json:"type"`
+	ID      string          `json:"id"`
+	Slug    string          `json:"slug"`
+	Title   string          `json:"title"`
+	Content json.RawMessage `json:"content"`
+	Project string          `json:"project"`
+}
+
+// DocRenderInput is the input of the doc_render export: draw a document of
+// the plugin's type as SVG for publications, the offline copy and
+// printing. Options are the plugin's own (e.g. a room to cut a plan to);
+// Public is set when people outside the project see the picture.
+type DocRenderInput struct {
+	Type    string          `json:"type"`
+	ID      string          `json:"id"`
+	Slug    string          `json:"slug"`
+	Title   string          `json:"title"`
+	Content json.RawMessage `json:"content"`
+	Options string          `json:"options,omitempty"`
+	Project string          `json:"project"`
+	Locale  string          `json:"locale"`
+	Width   int             `json:"width"`
+	Public  bool            `json:"public"`
+}
+
+// DocRenderResult is doc_render's answer (the host cleans the SVG).
+type DocRenderResult struct {
+	SVG string `json:"svg"`
+}
+
 // DocProblem is a problem of a document's content.
 type DocProblem struct {
 	Path     string `json:"path,omitempty"`

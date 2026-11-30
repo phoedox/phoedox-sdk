@@ -156,6 +156,17 @@ clients through `create_document`/`update_document` with `content`, or other plu
 It gets `pdk.DocValidateInput` and answers `pdk.DocValidateResult`: problems with
 severity `error` refuse the content, `content` replaces it (for clean-ups).
 
+Two more optional exports:
+- `doc_saved` (`pdk.DocSavedInput`) runs after a document of the type was saved (not
+  for drafts), with the rights of the person who saved it. Use it to keep entries of the
+  knowledge graph in step with the document (e.g. the rooms of a floor plan); errors are
+  only logged.
+- `doc_render` (`pdk.DocRenderInput` → `pdk.DocRenderResult`) draws a document as SVG
+  for publications, the offline copy and printing. `options` are the plugin's own (e.g. a
+  room to cut a plan to); with `public` set, people outside the project see it. During a
+  render the backend may read documents of its own types (`pdk.Docs.Get`) – not in
+  public renders. Block renders (`block_render`) may read them the same way.
+
 Backends read and write documents with `pdk.Docs.List(type)`, `pdk.Docs.Get(ref)` and
 `pdk.Docs.Save(pdk.DocSave{…})` (permissions `docs:read`, `docs:write:<types>`). Writes
 run with the rights of the person who called the plugin.

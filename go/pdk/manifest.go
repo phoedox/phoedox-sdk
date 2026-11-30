@@ -107,7 +107,10 @@ type Contributes struct {
 	// DocumentTypes are types of documents (ADR-0087): the frontend element
 	// shows and edits a document; its content is a JSON object Phoedox
 	// stores. Optional backend exports: doc_validate checks content before
-	// it is saved (from the web app, AI clients or other plugins).
+	// it is saved (from the web app, AI clients or other plugins),
+	// doc_saved runs after it was saved (pdk.DocSavedInput, e.g. to update
+	// the graph), doc_render draws it as SVG (pdk.DocRenderInput) for
+	// publications, the offline copy and printing.
 	DocumentTypes []DocType `json:"documentTypes,omitempty"`
 }
 
