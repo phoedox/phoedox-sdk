@@ -130,6 +130,9 @@ type DocType struct {
 	I18n    map[string]Texts `json:"i18n,omitempty"`
 	// Wide: the element uses the full width of the page.
 	Wide bool `json:"wide,omitempty"`
+	// Drafts: people edit in a shared draft and publish it (live editing
+	// with several people, review); the element gets the draft's content.
+	Drafts bool `json:"drafts,omitempty"`
 }
 
 // Texts are a label and description in another language (by language code).
@@ -241,7 +244,7 @@ var (
 	argRe     = regexp.MustCompile(`^[a-z_][a-z0-9_]*$`)
 	idRe      = regexp.MustCompile(`^[a-z0-9]+(\.[a-z0-9-]+)+$`)
 	semverRe  = regexp.MustCompile(`^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$`)
-	permRe    = regexp.MustCompile(`^(graph|docs|assets|events|ai|ha):(read|write|use|emit|control)(:[a-z0-9_,]+)?$|^net:fetch:[a-z0-9.-]+$|^secrets:[a-z0-9_]+$`)
+	permRe    = regexp.MustCompile(`^(graph|docs|assets|events|ai|ha):(read|write|use|emit|control)(:[a-z0-9_,]+)?$|^graph:link$|^net:fetch:[a-z0-9.-]+$|^secrets:[a-z0-9_]+$`)
 	kindRe    = regexp.MustCompile(`^[a-z][a-z0-9_]{0,39}$`)
 	toolRe    = regexp.MustCompile(`^[a-z0-9]+([._-][a-z0-9]+)*$`)
 	eventRe   = regexp.MustCompile(`^(\*|[a-z_]+\.(\*|[a-z_]+))$|^schedule:every=\d+(s|m|h)$`)

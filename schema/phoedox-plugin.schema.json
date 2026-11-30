@@ -471,6 +471,10 @@
               "wide": {
                 "type": "boolean",
                 "description": "The element uses the full width of the page."
+              },
+              "drafts": {
+                "type": "boolean",
+                "description": "People edit in a shared draft and publish it (live editing with several people, review); the element gets the draft's content and a live session."
               }
             }
           }

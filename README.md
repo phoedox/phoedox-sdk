@@ -164,8 +164,21 @@ Two more optional exports:
 - `doc_render` (`pdk.DocRenderInput` → `pdk.DocRenderResult`) draws a document as SVG
   for publications, the offline copy and printing. `options` are the plugin's own (e.g. a
   room to cut a plan to); with `public` set, people outside the project see it. During a
-  render the backend may read documents of its own types (`pdk.Docs.Get`) – not in
-  public renders. Block renders (`block_render`) may read them the same way.
+  render the backend may read documents of its own types (`pdk.Docs.Get`); in public
+  renders only those that are published too. Block renders (`block_render`) may read
+  them the same way.
+
+**Pictures with project files:** `<image href="phx-file:<file id>">` in a picture of
+`doc_render` or `block_render` shows a file of the project (a background, a photo).
+Phoedox turns the reference into the file's address wherever the picture is shown – in
+the app, in a publication or in the offline copy – and leaves out files that people
+there may not see. Other links to outside addresses are removed.
+
+**Links between entries:** `graph:write:<kinds>` lets a backend change entries of
+those kinds and link them to anything; `graph:link` lets it link and unlink **any**
+entries without changing them (e.g. a floor plan puts devices into rooms). Edges a plugin
+draws carry `plugin:<plugin id>` as their `source`, so it can tell its own edges from
+those people drew and remove only its own.
 
 Backends read and write documents with `pdk.Docs.List(type)`, `pdk.Docs.Get(ref)` and
 `pdk.Docs.Save(pdk.DocSave{…})` (permissions `docs:read`, `docs:write:<types>`). Writes
