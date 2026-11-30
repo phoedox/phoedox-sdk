@@ -217,6 +217,8 @@ export interface ManifestDocType {
   i18n?: Record<string, Texts>;
   /** The element uses the full width of the page. */
   wide?: boolean;
+  /** People edit in a shared draft and publish it (live editing, review); see PhxDocContext. */
+  drafts?: boolean;
 }
 
 /**
