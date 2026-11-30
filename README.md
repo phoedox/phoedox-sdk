@@ -22,7 +22,9 @@ phx-plugin pack plugins/ups -o dist      # checks the manifest, builds backend (
 
 `pack` writes a reproducible `dist/<id>-<version>.phxp` with the manifest, the built `backend.wasm`
 and frontend module, and `schemas/`, `screenshots/`, `files/`, `theme.json`, `theme.css`, `app.json`
-when they exist, and the logo files the manifest names. Without the CLI: `GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o backend.wasm ./backend`.
+when they exist, and the logo files the manifest names. A frontend with its own dependencies
+(e.g. three.js) keeps a `package.json` and `bun.lock` next to the manifest; `pack` installs them
+exactly as locked before it builds. Without the CLI: `GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o backend.wasm ./backend`.
 
 ## Tile, logo and screenshots (ADR-0090)
 

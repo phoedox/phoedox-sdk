@@ -143,6 +143,15 @@ func Pack(dir, outDir string, build bool) (string, error) {
 			}
 			defer os.RemoveAll(tmp)
 			target := filepath.Join(tmp, "index.js")
+			// Plugins with their own dependencies (package.json) get them
+			// installed exactly as locked before the build.
+			if _, err := os.Stat(filepath.Join(dir, "package.json")); err == nil {
+				install := exec.Command("bun", "install", "--frozen-lockfile")
+				install.Dir, install.Stdout, install.Stderr = dir, io.Discard, os.Stderr
+				if err := install.Run(); err != nil {
+					return "", fmt.Errorf("install frontend dependencies: %w", err)
+				}
+			}
 			cmd := exec.Command("bun", "build", src, "--format", "esm", "--minify", "--outfile", target)
 			cmd.Stdout, cmd.Stderr = io.Discard, os.Stderr
 			if err := cmd.Run(); err != nil {
