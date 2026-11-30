@@ -112,6 +112,37 @@ func HandleBlockRender(fn func(BlockRender) (BlockResult, error)) int32 {
 	return 0
 }
 
+// HandleDocValidate runs fn for doc_validate (document types, ADR-0087).
+func HandleDocValidate(fn func(DocValidateInput) (DocValidateResult, error)) int32 {
+	return handle(fn)
+}
+
+// HandleDocSaved runs fn for doc_saved.
+func HandleDocSaved(fn func(DocSavedInput) error) int32 {
+	return handle(func(in DocSavedInput) (struct{}, error) { return struct{}{}, fn(in) })
+}
+
+// HandleDocRender runs fn for doc_render.
+func HandleDocRender(fn func(DocRenderInput) (DocRenderResult, error)) int32 {
+	return handle(fn)
+}
+
+// handle reads the input, runs fn and writes its result.
+func handle[I, O any](fn func(I) (O, error)) int32 {
+	in, err := Input[I]()
+	var out O
+	if err == nil {
+		out, err = fn(in)
+	}
+	if err == nil {
+		err = Output(out)
+	}
+	if err != nil {
+		return Fail(err)
+	}
+	return 0
+}
+
 // Secret reads a secret the project owner set (needs secrets:<name>).
 func Secret(name string) (string, error) {
 	var v string

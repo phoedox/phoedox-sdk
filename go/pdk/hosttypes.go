@@ -245,8 +245,11 @@ type DocValidateInput struct {
 // "error" (the default) refuse the content; Content, if set, is stored
 // instead (e.g. cleaned up).
 type DocValidateResult struct {
-	Content  json.RawMessage `json:"content,omitempty"`
-	Problems []DocProblem    `json:"problems,omitempty"`
+	Content json.RawMessage `json:"content,omitempty"`
+	// Text is what search finds for the document; "@slug" in it links the
+	// entries it names to the document (mentions).
+	Text     string       `json:"text,omitempty"`
+	Problems []DocProblem `json:"problems,omitempty"`
 }
 
 // DocSavedInput is the input of the doc_saved export: a document of the
