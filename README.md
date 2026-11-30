@@ -199,6 +199,32 @@ Backends read and write documents with `pdk.Docs.List(type)`, `pdk.Docs.Get(ref)
 `pdk.Docs.Save(pdk.DocSave{…})` (permissions `docs:read`, `docs:write:<types>`). Writes
 run with the rights of the person who called the plugin.
 
+## Tabs, full-screen views and document actions (ADR-0087)
+
+```json
+"contributes": {
+  "tabs": [{ "id": "household", "label": "Household", "icon": "house", "element": "phx-household",
+             "i18n": { "de": { "label": "Haushalt" } } }],
+  "screens": [{ "id": "kiosk", "label": "Wall display", "icon": "monitor-play", "element": "phx-kiosk" }],
+  "documentActions": [{ "id": "wall", "label": "Wall display", "icon": "monitor-play", "screen": "kiosk" }]
+}
+```
+
+- A **tab** is an entry in the project's navigation (`/p/<project>/t/<id>`); the element gets
+  `project` and fills the page.
+- A **screen** fills the window without the app around it (`/x/<project>/<id>/<rest>`); the
+  element gets `project`, `path` (the rest of the address) and `params` (the query).
+- A **document action** is a button on every page that opens a screen for it in a new tab
+  (`/x/<project>/<screen>/<page slug>`).
+
+Helpers for them: `sdk.project()`, `sdk.ui.documentView(doc, { kiosk })` (Phoedox's own view of a
+page, live), `sdk.ui.markdown(md)`, `sdk.share.create(doc, { days })`, `sdk.qr(text)` and
+`sdk.live.onChange(fn)`.
+
+**Notices:** with `notify:send` a backend sends a notice with `pdk.Notify(pdk.Notice{…})` to the
+person responsible for an entry, or else to the project's owners – once per `Key`, at most 50 a
+day per project (e.g. a warranty that ends soon).
+
 ## Reading uploaded documents and asking the AI
 
 Importers get the file from the import dialog as `pdk.ImportFile`: text files in

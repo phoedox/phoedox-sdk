@@ -478,6 +478,170 @@
               }
             }
           }
+        },
+        "tabs": {
+          "type": "array",
+          "description": "Tabs of a project (ADR-0087): an entry in the project's navigation that shows the element as a page of the project (/p/<project>/t/<id>); the element gets project.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "element"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]{1,29}$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "icon": {
+                "type": "string",
+                "description": "Lucide icon name"
+              },
+              "i18n": {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  }
+                },
+                "description": "Translations by language code, e.g. {\"de\": {\"label\": …, \"description\": …}}."
+              },
+              "element": {
+                "type": "string",
+                "pattern": "^phx-[a-z0-9]+(-[a-z0-9]+)*$"
+              }
+            }
+          }
+        },
+        "screens": {
+          "type": "array",
+          "description": "Full-screen views without the app around them (ADR-0087, e.g. a wall display): /x/<project>/<id>/<rest>; the element gets project, path and params.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "element"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]{1,29}$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "icon": {
+                "type": "string",
+                "description": "Lucide icon name"
+              },
+              "i18n": {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  }
+                },
+                "description": "Translations by language code, e.g. {\"de\": {\"label\": …, \"description\": …}}."
+              },
+              "element": {
+                "type": "string",
+                "pattern": "^phx-[a-z0-9]+(-[a-z0-9]+)*$"
+              }
+            }
+          }
+        },
+        "documentActions": {
+          "type": "array",
+          "description": "Buttons in the header of every document that open one of the plugin's screens for it (/x/<project>/<screen>/<document slug>).",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "screen"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "icon": {
+                "type": "string",
+                "description": "Lucide icon name"
+              },
+              "i18n": {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  }
+                },
+                "description": "Translations by language code, e.g. {\"de\": {\"label\": …, \"description\": …}}."
+              },
+              "screen": {
+                "type": "string",
+                "description": "id of one of the plugin's screens"
+              }
+            }
+          }
         }
       }
     },

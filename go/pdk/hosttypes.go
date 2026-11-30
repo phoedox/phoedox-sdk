@@ -321,3 +321,21 @@ func (f ImportFile) Bytes() ([]byte, error) {
 	}
 	return []byte(f.Content), nil
 }
+
+// Notice is a notification (Notify): Entity names the entry whose
+// responsible person gets it (else the project's owners), Link a path in the
+// project ("e/<entry>", "d/<page>", "t/<tab>"); Key makes it once only.
+type Notice struct {
+	Entity string `json:"entity,omitempty"`
+	Title  string `json:"title"`
+	Body   string `json:"body,omitempty"`
+	Link   string `json:"link,omitempty"`
+	Key    string `json:"key"`
+}
+
+// NoticeResult tells whom Notify reached; Seen is set when the key was
+// sent before (nothing is sent again).
+type NoticeResult struct {
+	Sent int  `json:"sent"`
+	Seen bool `json:"seen,omitempty"`
+}

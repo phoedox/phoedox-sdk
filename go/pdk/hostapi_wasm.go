@@ -143,6 +143,16 @@ func handle[I, O any](fn func(I) (O, error)) int32 {
 	return 0
 }
 
+// Notify sends a notice to the entry's responsible person or the project's
+// owners, once per key, at most 50 a day per project (needs notify:send).
+// People see it in Phoedox and by mail as they chose ("Notices from
+// plugins").
+func Notify(n Notice) (NoticeResult, error) {
+	var r NoticeResult
+	err := call("notify.send", n, &r)
+	return r, err
+}
+
 // Secret reads a secret the project owner set (needs secrets:<name>).
 func Secret(name string) (string, error) {
 	var v string
