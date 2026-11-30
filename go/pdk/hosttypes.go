@@ -27,6 +27,8 @@ type Edge struct {
 	Rel   string         `json:"rel"`
 	To    string         `json:"to"`
 	Attrs map[string]any `json:"attrs,omitempty"`
+	// Source tells who drew the edge: "manual", "plugin:<plugin id>" …
+	Source string `json:"source,omitempty"`
 }
 
 // EntityDetail is an entity with its edges.
