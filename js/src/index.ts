@@ -8,14 +8,41 @@ export interface PhoedoxSdk {
     get(id: string): Promise<Entity>;
     /** Calls cb now and whenever the entry changes (polling while the page is visible). */
     watch(id: string, cb: (e: Entity) => void): () => void;
+    /** All entries and edges of the project the user may see. */
+    all(): Promise<{ entities: Entity[]; edges: Edge[] }>;
+    /** Creates an entry with the user's rights; null when it became a suggestion for review. */
+    create(kind: string, name: string, attrs?: Record<string, unknown>): Promise<Entity | null>;
   };
   docs: {
+    /** Documents of the current project the user may read (optionally of one type), without content. */
+    list(type?: string): Promise<DocSummary[]>;
+    /** A document with its content. */
+    get(ref: string): Promise<DocSummary & { content: Record<string, unknown> }>;
     /**
      * Creates a document in the current project with the user's rights. `content` adds the
      * fields of the documents API, e.g. `{ markdown }` or, for decisions (type "adr"),
      * `{ adr: { status: "proposed", context, options: [{ title, description }] } }`.
      */
     create(type: string, title?: string, content?: Record<string, unknown>): Promise<{ id: string; slug: string }>;
+  };
+  /** Files of the current project, with the user's rights. */
+  files: {
+    /** Uploads a file, attached to a document or an entry. */
+    upload(file: File, attach?: { doc?: string; entity?: string }): Promise<FileInfo>;
+    /** The address of a file (for img src and links). */
+    url(id: string, name?: string): string;
+    /** The first page of a PDF as a PNG file (a plan as background); images come back as they are. */
+    pageImage(id: string): Promise<FileInfo>;
+  };
+  /** The project's data model, with the app's names in the reader's language. */
+  model: {
+    get(): Promise<Model>;
+    kindName(kind: string): Promise<string>;
+    relLabel(rel: string): string;
+    attrLabel(attr: ModelAttr): string;
+    formatValue(attr: ModelAttr | undefined, value: unknown): string;
+    /** CSS color of a kind group (a theme token). */
+    groupColor(group: string): string;
   };
   /** Runs a tool of this plugin's backend in the current project with the user's rights. */
   tool<T = unknown>(name: string, input: unknown): Promise<T>;
@@ -46,6 +73,24 @@ export interface PhoedoxSdk {
      */
     state<T = unknown>(ref: { doc: string; key: string }): { get(): Promise<BlockState<T>>; put(data: T | null): Promise<BlockState<T>> };
   };
+}
+
+/** An edge of the graph (from/to are entry ids). */
+export interface Edge { id: string; from: string; rel: string; to: string; attrs: Record<string, unknown>; source: string }
+
+/** A document without its content. */
+export interface DocSummary { id: string; slug: string; type: string; title: string; category: string; version: number }
+
+/** A project file. */
+export interface FileInfo { id: string; name: string; mime: string; size: number; documentId?: string; entityId?: string }
+
+/** A field of a kind. */
+export interface ModelAttr { name: string; label?: string; type: string; unit?: string; options?: string[] }
+
+/** The project's data model: kinds (with fields and relations) and relations allowed between any kinds. */
+export interface Model {
+  kinds: { id: string; name?: string; group: string; icon: string; source: string; attrs: ModelAttr[]; relations?: { rel: string; to: string[] }[] }[];
+  generic: string[];
 }
 
 /** A card of a board. */
@@ -217,7 +262,7 @@ export interface ManifestDocType {
   i18n?: Record<string, Texts>;
   /** The element uses the full width of the page. */
   wide?: boolean;
-  /** People edit in a shared draft and publish it (live editing, review); see PhxDocContext. */
+  /** People edit in a shared draft and publish it (live editing with several people, review); see DocTypeElement. */
   drafts?: boolean;
 }
 
@@ -225,6 +270,15 @@ export interface ManifestDocType {
  * Properties Phoedox sets on the element of a document type (ADR-0087).
  * Send changes with emitDocChange; Phoedox saves them after a short pause
  * and sets doc and content again with the stored version.
+ *
+ * Types with `drafts`: Phoedox shows "Edit" above the element and runs the
+ * shared draft. While someone edits, `editable` and `editing` are true and
+ * `content` is the draft, kept in step live with everyone editing it (every
+ * item of a top-level array of objects with an `id` is shared on its own, so
+ * people changing different items do not overwrite each other; set
+ * `liveCollections` to name those arrays yourself). Send every change with
+ * emitDocChange; share the pointer with emitDocCursor. Publishing, undo and
+ * redo are Phoedox's.
  */
 export interface DocTypeElement<C = Record<string, unknown>> extends HTMLElement {
   project: string;
@@ -232,6 +286,20 @@ export interface DocTypeElement<C = Record<string, unknown>> extends HTMLElement
   content: C;
   editable: boolean;
   locale: string;
+  /** In the live draft (types with drafts). */
+  editing?: boolean;
+  /** Others in the live draft, with the pointer they shared. */
+  peers?: DocPeer[];
+  /** Arrays shared item by item (default: detected from the content). */
+  liveCollections?: string[];
+}
+
+/** Someone else in a document's live draft. */
+export interface DocPeer { id: number; name: string; color: string; cursor?: unknown }
+
+/** Shares this person's pointer with the others in the live draft (a small JSON value, e.g. [x, y]; undefined hides it). */
+export function emitDocCursor(el: HTMLElement, cursor?: unknown) {
+  el.dispatchEvent(new CustomEvent("phx-cursor", { detail: { cursor }, bubbles: true, composed: true }));
 }
 
 /** Sends a document's new content to Phoedox (from a document type's element). */

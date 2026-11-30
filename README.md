@@ -151,6 +151,19 @@ The element gets the properties `project`, `doc`, `content`, `editable` and `loc
 and sends changes with `emitDocChange(this, content)` from `@phoedox/sdk`; Phoedox
 saves them after a short pause and sets `doc` and `content` again.
 
+**Live editing in drafts:** with `"drafts": true` Phoedox shows "Edit" above the
+element and runs the shared draft like for floor plans: several people edit at once,
+each item of a top-level array of objects with an `id` (rooms, walls …) is shared on its
+own, the element gets `editing` and `peers` (others' pointers, sent with
+`emitDocCursor`), and Phoedox offers undo, redo, review and publishing. Writes from AI
+clients go into the open draft as well.
+
+**Frontend helpers:** `sdk.graph.all()` and `sdk.graph.create(kind, name)`,
+`sdk.docs.list(type)` and `sdk.docs.get(ref)`, `sdk.files.upload(file, {doc})`,
+`sdk.files.url(id)` and `sdk.files.pageImage(id)` (a PDF page as background), and
+`sdk.model` (kinds, fields and relations with the app's own names and colours) – all with
+the user's rights.
+
 An optional backend export `doc_validate` checks every write (from the web app, AI
 clients through `create_document`/`update_document` with `content`, or other plugins).
 It gets `pdk.DocValidateInput` and answers `pdk.DocValidateResult`: problems with
