@@ -86,6 +86,12 @@ changes; a block that shows live status lets its element refresh, e.g. through a
 when the picture is for readers outside the project (publications, shared single pages, guests):
 leave out what must stay inside the project.
 
+**Exported as an image:** people can save a block as a picture ("Export as image", and AI
+clients with `block_picture`). Controls are left out of that picture: buttons with the class
+`ghost` (actions such as "Copy for a whiteboard"), `role="toolbar"`, and anything you mark with
+`data-export="skip"` or the class `phx-no-export`. A row that held only controls leaves no gap.
+Buttons that are the content, like a poll's options, stay – give them another class.
+
 ## Settings per project
 
 A plugin with options declares a JSON Schema file:
