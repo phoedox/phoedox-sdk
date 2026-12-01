@@ -9,7 +9,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
-        with: { go-version-file: go/go.mod }
+        # go.mod lives in go/: without this the Go cache has no key and is never restored.
+        with: { go-version-file: go/go.mod, cache-dependency-path: go/go.sum }
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       - run: go test ./...
