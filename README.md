@@ -78,6 +78,12 @@ plugin may use its own `id:` from the source instead.
 sets its first size, and `"live": true` runs the element there instead of only the picture
 (polls, for example).
 
+**Own pan and zoom:** an element that moves and zooms its content itself (a canvas, like the
+family tree) sets the attribute `canvas` on itself. The page's enlarged view then gives it the
+whole dialog instead of scaling it. Where the host sets the size (a whiteboard, that dialog),
+the host element `<phx-plugin-block>` carries `data-board`: check
+`(this.getRootNode() as ShadowRoot).host?.hasAttribute("data-board")` and fill the height.
+
 **Pictures from the graph:** with `graph:read`, `block_render` may read the project's entries
 (`pdk.Graph.Subgraph("relative", "place")` returns entities of the kinds and the edges between
 them in one call; `pdk.Graph.Status("rack-basement", …)` returns the live status ok, warn, down
